@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SPACERS NET // v5.5 GITHUB-LOCAL MASTER</title>
+    <style>
+        :root { --neon-green: #00ff41; --neon-blue: #00f0ff; --neon-pink: #ff007f; --dark-bg: #020204; }
+        body { background-color: var(--dark-bg); color: var(--neon-green); font-family: 'Courier New', monospace; padding: 20px; }
+        .panel { border: 2px solid var(--neon-green); padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        input, button { background: #000; color: var(--neon-green); border: 1px solid var(--neon-green); padding: 10px; width: 100%; margin: 5px 0; }
+        #chat-box { height: 300px; overflow-y: auto; border: 1px solid #333; margin-top: 10px; padding: 10px; }
+        .admin-tag { color: #ffff00; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h1>🛰️ SPACERS NET // MASTER TERMINAL</h1>
+        <input id="username" placeholder="Kod Adın...">
+        <input type="password" id="admin-pass" placeholder="Admin Şifresi...">
+        <button onclick="saveSession()">OTURUMU KAYDET</button>
+        
+        <div id="chat-box"></div>
+        
+        <input id="msg-input" placeholder="Mesajın...">
+        <button onclick="postMessage()">GÖNDER</button>
+        <button onclick="clearSystem()" style="color:red; border-color:red;">SİSTEMİ SIFIRLA</button>
+    </div>
+
+    <script>
+        // OTURUM YÖNETİMİ
+        window.onload = () => {
+            document.getElementById('username').value = localStorage.getItem('user') || "";
+        };
+
+        function saveSession() {
+            localStorage.setItem('user', document.getElementById('username').value);
+            alert("İstasyon verileri kaydedildi.");
+        }
+
+        // MESAJ YÖNETİMİ (LOCALSTORAGE İLE)
+        function postMessage() {
+            let user = document.getElementById('username').value || "Gezgin";
+            let msg = document.getElementById('msg-input').value;
+            let isAdmin = document.getElementById('admin-pass').value === "1453";
+            
+            let data = JSON.parse(localStorage.getItem('messages') || '[]');
+            data.push({user: user, msg: msg, isAdmin: isAdmin});
+            localStorage.setItem('messages', JSON.stringify(data));
+            
+            document.getElementById('msg-input').value = "";
+            render();
+        }
+
+        function render() {
+            let data = JSON.parse(localStorage.getItem('messages') || '[]');
+            let box = document.getElementById('chat-box');
+            box.innerHTML = data.map(d => `
+                <div>${d.isAdmin ? '<span class="admin-tag">[ADMIN]</span>' : ''} 
+                <strong>${d.user}:</strong> ${d.msg}</div>
+            `).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function clearSystem() {
+            localStorage.removeItem('messages');
+            render();
+        }
+
+        // DİNAMİK YENİLEME (CANLI HİSSİYATI İÇİN)
+        setInterval(render, 500);
+        render();
+    </script>
+</body>
+</html>
